@@ -4,6 +4,8 @@ import { requireActiveEnrollment } from "@/lib/student";
 import { getPassage, getRecord, getVocab, stateOfDay } from "@/lib/data";
 import { fmtDate } from "@/lib/time";
 import DayFlow from "./DayFlow";
+import { studentFeedback } from "@/lib/studentFeedback";
+import StudentFeedback from "@/components/feedback/StudentFeedback";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +37,7 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
     );
   }
 
-  const vocab = await getVocab(passage.id);
+  const [vocab, fb] = await Promise.all([getVocab(passage.id), studentFeedback(e.id, e.set_id, day)]);
   const vocabDone = !!rec?.vocab_done_at;
   return (
     <main className="container">
@@ -44,6 +46,12 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
       </p>
       <h1>{passage.title}</h1>
       <p className="muted small">{passage.field} · {passage.word_count} words</p>
+      {fb.length > 0 && (
+        <section aria-label="선생님 피드백">
+          <h2 className="small" style={{ margin: "8px 0" }}>💬 이 지문에 대한 선생님 피드백</h2>
+          <StudentFeedback items={fb} showHeading={false} />
+        </section>
+      )}
       <DayFlow
         enrollmentId={e.id}
         day={day}

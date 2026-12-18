@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { getSession } from "@/lib/auth";
+import { unreadCount } from "@/lib/feedback";
 
 export const metadata: Metadata = {
   title: "1일 1 영어 독해 챌린지",
@@ -11,6 +12,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession();
+  const unread = s?.kind === "student" ? await unreadCount(s.id) : 0;
   return (
     <html lang="ko">
       <body>
@@ -23,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/app">오늘의 과제</Link>
                 <Link href="/app/dashboard">대시보드</Link>
                 <Link href="/app/records">내 기록</Link>
+                <Link href="/app/feedback">피드백{unread > 0 && <span className="nav-badge" aria-label={`새 피드백 ${unread}개`}>{unread}</span>}</Link>
               </>
             )}
             {s?.kind === "teacher" && <Link href="/admin">관리자</Link>}

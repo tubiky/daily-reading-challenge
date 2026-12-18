@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { currentEnrollment } from "@/lib/student";
 import { getRecords, stateOfDay } from "@/lib/data";
 import { fmtDate, fmtSecs } from "@/lib/time";
+import { feedbackFor } from "@/lib/feedback";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ export default async function Records() {
     join passages p on p.id = v.passage_id
     where d.enrollment_id = ${active.id} and (a->>'correct')::boolean = false
     order by p.day, v.ord`;
+  const fbs = await feedbackFor(active.id, { sentOnly: true });
+  const fbDay = new Map(fbs.filter((f) => f.day !== null).map((f) => [f.day!, f]));
   const timed = recs.filter((r) => r.translation_secs);
   const maxSecs = Math.max(1, ...timed.map((r) => r.translation_secs ?? 0));
 
@@ -32,7 +35,7 @@ export default async function Records() {
       <h2>날짜별 기록</h2>
       <div className="card table-wrap">
         <table className="nowrap-sm">
-          <thead><tr><th>일차</th><th>날짜</th><th>지문</th><th>상태</th><th>해석 시간</th><th>단어</th></tr></thead>
+          <thead><tr><th>일차</th><th>날짜</th><th>지문</th><th>상태</th><th>해석 시간</th><th>단어</th><th>피드백</th></tr></thead>
           <tbody>
             {active.dates.map((d, i) => {
               const day = i + 1;
@@ -49,6 +52,7 @@ export default async function Records() {
                   <td>{badge}</td>
                   <td>{fmtSecs(r?.translation_secs)}</td>
                   <td>{r?.vocab_score != null ? `${r.vocab_score}/10` : "-"}</td>
+                  <td>{fbDay.get(day) ? <Link href={`/app/feedback#day-${day}`}>💬{!fbDay.get(day)!.read_at && <span className="badge new">새</span>}</Link> : "-"}</td>
                 </tr>
               );
             })}

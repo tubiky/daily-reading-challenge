@@ -20,6 +20,10 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
   const key = (e: string, d: number) => `${e}:${d}`;
   const by = new Map(recs.map((r) => [key(r.enrollment_id, r.day), r]));
   const days = c.dates.map((_, i) => i + 1);
+  const fbs = await sql<{ enrollment_id: string; day: number | null; status: string; read_at: Date | null }[]>`
+    select f.enrollment_id, f.day, f.status, f.read_at from feedback f join enrollments e on e.id = f.enrollment_id where e.cohort_id = ${c.id}`;
+  const fb = new Map(fbs.map((f) => [key(f.enrollment_id, f.day ?? 0), f]));
+  const fbCls = (f?: { status: string; read_at: Date | null }) => (!f ? "" : f.status === "draft" ? "draft" : f.read_at ? "read" : "sent");
 
   return (
     <main className="container" style={{ maxWidth: 1200 }}>
@@ -35,7 +39,8 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
       <p className="muted">{c.school_name} · {c.set_label} · {fmtDate(c.dates[0])} ~ {fmtDate(c.dates[c.dates.length - 1])} · 학생 {members.length}명</p>
       <p className="small">
         <span className="dot deep">심</span> 심화 완료 <span className="dot ok">완</span> 완료 <span className="dot late">지</span> 지각 완료{" "}
-        <span className="dot prog">중</span> 진행 중 <span className="dot miss">미</span> 미완료 <span className="flag">⚑</span> 확인 필요(선생님만 보임)
+        <span className="dot prog">중</span> 진행 중 <span className="dot miss">미</span> 미완료 <span className="flag">⚑</span> 확인 필요(선생님만 보임){" "}
+        · 피드백 <span className="fb-dot sent" /> 보냄(안 읽음) <span className="fb-dot read" /> 학생 읽음 <span className="fb-dot draft" /> 임시 저장
       </p>
       <div className="card table-wrap" style={{ padding: 8 }}>
         <table className="grid-status">
@@ -62,10 +67,11 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
                           <span className={"dot " + cell.cls}>{cell.text}</span>
                         </Link>
                         {cell.flag && <span className="flag" style={{ fontSize: ".7rem" }}>⚑</span>}
+                        {fb.get(key(m.id, d)) && <span className={"fb-dot " + fbCls(fb.get(key(m.id, d)))} title="피드백" />}
                       </td>
                     );
                   })}
-                  <td><b>{done}</b></td>
+                  <td><b>{done}</b>{fb.get(key(m.id, 0)) && <span className={"fb-dot " + fbCls(fb.get(key(m.id, 0)))} title="종합 피드백" />}</td>
                 </tr>
               );
             })}

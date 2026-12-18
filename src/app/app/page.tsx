@@ -4,6 +4,7 @@ import { currentEnrollment } from "@/lib/student";
 import { getPassage, getRecords, stateOfDay, steps } from "@/lib/data";
 import { fmtDate, kstToday } from "@/lib/time";
 import JoinForm from "./JoinForm";
+import { unreadCount } from "@/lib/feedback";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function StudentHome() {
     .map((_, i) => i + 1)
     .filter((d) => stateOfDay(active, d, today) === "late" && !byDay.get(d)?.completed_at);
   const done = records.filter((r) => r.completed_at).length;
+  const unread = await unreadCount(st.id);
 
   return (
     <main className="container">
@@ -53,6 +55,12 @@ export default async function StudentHome() {
           <p className="muted small">{active.set_label} · 별명 {active.nickname} · 완료 {done}/{active.dates.length}일</p>
         </div>
       </div>
+
+      {unread > 0 && (
+        <Link href="/app/feedback" className="msg info fb-alert">
+          💬 선생님이 보낸 <b>새 피드백 {unread}개</b>가 있어요. 눌러서 확인해 보세요.
+        </Link>
+      )}
 
       {todayPassage && todayDay ? (
         <div className="card">

@@ -7,6 +7,8 @@ import { cellFor, readingSecs } from "@/lib/status";
 import { fmtDate, fmtSecs } from "@/lib/time";
 import type { TypingStats } from "@/lib/suspicion";
 import ResetPassword from "./ResetPassword";
+import FeedbackEditor from "@/components/feedback/FeedbackEditor";
+import { feedbackFor, templatesFor } from "@/lib/feedback";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,7 @@ export default async function StudentDetail({ params, searchParams }: {
 }) {
   const { id, eid } = await params;
   const { day: dayQ } = await searchParams;
-  const { c } = await requireCohortAccess(id);
+  const { t, c } = await requireCohortAccess(id);
   const [m] = await sql<{ id: string; nickname: string; name: string; student_no: string; student_id: string }[]>`
     select e.id, e.nickname, s.name, s.student_no, s.id as student_id from enrollments e join students s on s.id = e.student_id
     where e.id = ${eid} and e.cohort_id = ${c.id}`;
@@ -31,6 +33,16 @@ export default async function StudentDetail({ params, searchParams }: {
   const sus = r?.suspicion as { level: string; score: number; reasons: string[] } | null;
   const est = passage ? readingSecs(passage.word_count) : 60;
   const vById = new Map(vocab.map((v) => [v.id, v]));
+  const [fbs, templates] = await Promise.all([feedbackFor(m.id), templatesFor(t.id)]);
+  const fbByDay = new Map(fbs.map((f) => [f.day ?? 0, f]));
+  const init = (d: number) => {
+    const f = fbByDay.get(d);
+    return {
+      html: f?.body_html ?? "", comments: f?.comments ?? [], status: f?.status ?? null,
+      sentAt: f?.sent_at ? new Date(f.sent_at).toISOString() : null, readAt: f?.read_at ? new Date(f.read_at).toISOString() : null,
+    };
+  };
+  const tpl = templates.map((x) => ({ id: x.id, title: x.title, body_html: x.body_html }));
 
   return (
     <main className="container">
@@ -42,8 +54,9 @@ export default async function StudentDetail({ params, searchParams }: {
         {c.dates.map((d, i) => {
           const cell = cellFor(by.get(i + 1), stateOfDay(c, i + 1), est);
           return (
-            <Link key={i} href={`?day=${i + 1}`} title={fmtDate(d)} style={{ textDecoration: "none", outline: i + 1 === day ? "2px solid var(--brand)" : undefined, borderRadius: 6 }}>
+            <Link key={i} href={`?day=${i + 1}`} title={fmtDate(d)} style={{ textDecoration: "none", outline: i + 1 === day ? "2px solid var(--brand)" : undefined, borderRadius: 6, position: "relative" }}>
               <span className={"dot " + cell.cls}>{i + 1}</span>
+              {fbByDay.get(i + 1) && <span className={"fb-mark " + fbByDay.get(i + 1)!.status} title={fbByDay.get(i + 1)!.status === "sent" ? "피드백 보냄" : "피드백 임시 저장"} />}
             </Link>
           );
         })}
@@ -121,11 +134,22 @@ export default async function StudentDetail({ params, searchParams }: {
         )}
       </div>
 
+      {r && (r.translation || r.recording_path) && (
+        <div className="card" id="feedback-day">
+          <h2 style={{ marginTop: 0 }}>{day}일차 피드백</h2>
+          <FeedbackEditor key={`${m.id}-${day}`} enrollmentId={m.id} day={day} initial={init(day)} translation={r.translation} templates={tpl} />
+        </div>
+      )}
+
+      <div className="card" id="feedback-total">
+        <h2 style={{ marginTop: 0 }}>종합 피드백 <span className="small muted">· 회차 전체에 대한 총평</span></h2>
+        <FeedbackEditor key={`${m.id}-total`} enrollmentId={m.id} day={null} initial={init(0)} templates={tpl} />
+      </div>
+
       <div className="card">
         <h3 style={{ marginTop: 0 }}>비밀번호 초기화</h3>
         <ResetPassword studentId={m.student_id} />
       </div>
-      <p className="small muted">피드백 작성(이미지 첨부)과 녹음 일괄 내려받기는 2단계에서 추가돼요.</p>
     </main>
   );
 }
