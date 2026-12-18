@@ -169,3 +169,12 @@ alter table daily_records add column if not exists recording_at timestamptz;  --
 alter table passages add column if not exists teacher_note text not null default '';
 alter table passages add column if not exists updated_at timestamptz;
 alter table vocab add column if not exists forms_manual boolean not null default false;
+
+create table if not exists site_files (
+  key        text primary key,          -- 'plan-hwp', 'plan-hwpx'
+  path       text not null,             -- 저장소 경로
+  file_name  text not null,             -- 내려받을 때 파일 이름
+  size       int not null,
+  updated_at timestamptz not null default now()
+);
+alter table site_files enable row level security;
