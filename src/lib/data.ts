@@ -4,11 +4,11 @@ import { dayState, deadlineFor, kstToday, type DayState } from "./time";
 
 export type Vocab = {
   id: string; ord: number; word: string; pos: string; meaning: string;
-  example: string; example_ko: string; forms: string[];
+  example: string; example_ko: string; forms: string[]; forms_manual?: boolean;
 };
 export type Passage = {
   id: string; set_id: string; day: number; title: string; field: string;
-  body: string; word_count: number; audio_path: string | null;
+  body: string; word_count: number; audio_path: string | null; teacher_note?: string;
 };
 export type Cohort = {
   id: string; school_id: string; set_id: string; title: string; signup_open: boolean;
@@ -66,7 +66,7 @@ export async function getPassage(setId: string, day: number): Promise<Passage | 
 }
 
 export async function getVocab(passageId: string): Promise<Vocab[]> {
-  return sql<Vocab[]>`select id, ord, word, pos, meaning, example, example_ko, forms from vocab where passage_id = ${passageId} order by ord`;
+  return sql<Vocab[]>`select id, ord, word, pos, meaning, example, example_ko, forms, forms_manual from vocab where passage_id = ${passageId} order by ord`;
 }
 
 export async function studentEnrollments(studentId: string) {

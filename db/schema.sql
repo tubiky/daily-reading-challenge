@@ -165,3 +165,7 @@ alter table feedback_templates enable row level security;
 alter table cohorts add column if not exists recordings_downloaded_at timestamptz;
 alter table cohorts add column if not exists recordings_deleted_at timestamptz;
 alter table daily_records add column if not exists recording_at timestamptz;  -- 녹음을 올린 시각
+
+alter table passages add column if not exists teacher_note text not null default '';
+alter table passages add column if not exists updated_at timestamptz;
+alter table vocab add column if not exists forms_manual boolean not null default false;

@@ -193,3 +193,14 @@ ol.fb-comments .fb-c { font-weight: 500; }
 
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; color: #ddd; cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 6px; background: #fff; }
+
+/* ---------- 지문 관리 ---------- */
+table.vocab-edit td { vertical-align: top; }
+table.vocab-edit input, table.vocab-edit textarea { min-width: 110px; font-size: .85rem; padding: 6px 8px; }
+table.vocab-edit tr.miss-row td { background: #fff1f1; }
+.forms-cell { min-width: 140px; }
+.forms-cell .chip { display: inline-flex; gap: 4px; align-items: center; margin: 2px; }
+.forms-cell .chip button { border: 0; background: none; cursor: pointer; color: var(--bad); padding: 0 2px; }
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 -4px 14px rgba(0,0,0,.06); }
+.chart { width: 100%; height: auto; }
+.chart text { font-size: 11px; fill: var(--muted); }

@@ -37,6 +37,7 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
       <div className="row">
         <h1 style={{ margin: 0 }}>{c.title}</h1>
         <span className="spacer" />
+        <Link className="btn small secondary" href={`/admin/cohorts/${c.id}/stats`}>독해 시간 분석·결과 엑셀</Link>
         <form action={toggleSignup}>
           <input type="hidden" name="id" value={c.id} />
           <button className="btn small secondary">{c.signup_open ? "참여 신청 마감하기" : "참여 신청 다시 받기"}</button>

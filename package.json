@@ -16,8 +16,10 @@
     "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.29",
     "sanitize-html": "^2.19.0",
     "server-only": "^0.0.1",
+    "write-excel-file": "^4.1.18",
     "zod": "^4.6.7"
   },
   "devDependencies": {
