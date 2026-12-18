@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
   const path = `recordings/${e.cohort_id}/${e.student_no}_${enrollmentId.slice(0, 8)}/day${String(day).padStart(2, "0")}.${ext}`;
   await saveFile(path, Buffer.from(await file.arrayBuffer()), type);
-  await sql`update daily_records set recording_path = ${path}, recording_secs = ${Number.isFinite(secs) ? secs : null}, updated_at = now()
+  await sql`update daily_records set recording_path = ${path}, recording_secs = ${Number.isFinite(secs) ? secs : null}, recording_at = now(), updated_at = now()
             where id = ${rec.id}`;
   return NextResponse.json({ ok: true });
 }

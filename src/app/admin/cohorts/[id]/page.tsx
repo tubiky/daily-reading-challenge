@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { requireCohortAccess } from "@/lib/admin";
 import { stateOfDay, type DailyRecord } from "@/lib/data";
 import { cellFor, readingSecs } from "@/lib/status";
+import RecordingArchive from "./RecordingArchive";
 import { fmtDate } from "@/lib/time";
 import { toggleSignup } from "@/app/actions/admin";
 
@@ -23,6 +24,11 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
   const fbs = await sql<{ enrollment_id: string; day: number | null; status: string; read_at: Date | null }[]>`
     select f.enrollment_id, f.day, f.status, f.read_at from feedback f join enrollments e on e.id = f.enrollment_id where e.cohort_id = ${c.id}`;
   const fb = new Map(fbs.map((f) => [key(f.enrollment_id, f.day ?? 0), f]));
+  const [arch] = await sql<{ n: number; downloaded: Date | null; deleted: Date | null }[]>`
+    select (select count(*)::int from daily_records d join enrollments e on e.id = d.enrollment_id
+            where e.cohort_id = ${c.id} and d.recording_path is not null) as n,
+           recordings_downloaded_at as downloaded, recordings_deleted_at as deleted
+    from cohorts where id = ${c.id}`;
   const fbCls = (f?: { status: string; read_at: Date | null }) => (!f ? "" : f.status === "draft" ? "draft" : f.read_at ? "read" : "sent");
 
   return (
@@ -79,6 +85,9 @@ export default async function CohortGrid({ params }: { params: Promise<{ id: str
         </table>
       </div>
       {members.length === 0 && <p className="muted">승인된 학생이 아직 없어요. <Link href="/admin/approvals">가입 승인</Link></p>}
+      <RecordingArchive cohortId={c.id} title={c.title} count={arch?.n ?? 0}
+        downloadedAt={arch?.downloaded ? new Date(arch.downloaded).toISOString() : null}
+        deletedAt={arch?.deleted ? new Date(arch.deleted).toISOString() : null} />
     </main>
   );
 }

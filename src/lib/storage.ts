@@ -62,6 +62,28 @@ export async function readFile(p: string): Promise<{ data: Buffer; contentType: 
   }
 }
 
+/** 여러 파일 지우기 (Supabase는 한 번에 최대 1000개라 나눠서 보낸다). 지운 개수를 돌려준다. */
+export async function deleteFiles(paths: string[]): Promise<number> {
+  paths.forEach(safe);
+  const sb = supabase();
+  let n = 0;
+  for (let i = 0; i < paths.length; i += 500) {
+    const chunk = paths.slice(i, i + 500);
+    if (sb) {
+      const res = await fetch(`${sb.url}/storage/v1/object/${BUCKET}`, {
+        method: "DELETE",
+        headers: { ...authHeaders(sb.key), "Content-Type": "application/json" },
+        body: JSON.stringify({ prefixes: chunk }),
+      });
+      if (!res.ok) throw new Error(`파일 삭제 실패: ${res.status} ${await res.text()}`);
+      n += ((await res.json()) as unknown[]).length;
+    } else {
+      for (const p of chunk) { try { await fs.unlink(path.join(LOCAL_DIR, p)); n++; } catch { /* 이미 없음 */ } }
+    }
+  }
+  return n;
+}
+
 // 새 형식 비밀 키(sb_secret_…)는 JWT가 아니라서 apikey 헤더로만 보내야 하고,
 // 예전 service_role 키(JWT)는 Authorization 헤더에도 함께 보낸다.
 function authHeaders(key: string): Record<string, string> {

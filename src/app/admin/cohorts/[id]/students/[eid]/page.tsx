@@ -81,7 +81,7 @@ export default async function StudentDetail({ params, searchParams }: {
                 <span className="small muted">{Math.round(Number(r.recording_secs ?? 0))}초 (예상 낭독 시간 약 {est}초)</span>
                 {Number(r.recording_secs ?? 0) < est * 0.5 && <span className="flag small">⚑ 짧은 녹음</span>}
               </div>
-            ) : <p className="muted">녹음 없음</p>}
+            ) : r.recording_secs ? <p className="muted">녹음은 내려받아 보관한 뒤 서버에서 지웠어요. (보관한 zip 파일에서 들을 수 있어요)</p> : <p className="muted">녹음 없음</p>}
 
             <h3>해석 <span className="small muted">· 걸린 시간 {fmtSecs(r.translation_secs)}{passage && r.translation_secs ? ` · 분당 ${Math.round((passage.word_count / r.translation_secs) * 60)}단어` : ""}</span></h3>
             {r.translation ? <p style={{ whiteSpace: "pre-wrap", background: "#fafbfc", padding: 12, borderRadius: 8 }}>{r.translation}</p> : <p className="muted">아직 없음</p>}

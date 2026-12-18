@@ -161,3 +161,7 @@ create table if not exists feedback_templates (
 
 alter table feedback enable row level security;
 alter table feedback_templates enable row level security;
+
+alter table cohorts add column if not exists recordings_downloaded_at timestamptz;
+alter table cohorts add column if not exists recordings_deleted_at timestamptz;
+alter table daily_records add column if not exists recording_at timestamptz;  -- 녹음을 올린 시각
