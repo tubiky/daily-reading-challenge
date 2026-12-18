@@ -41,8 +41,8 @@
 | 환경 변수 | 어디서 찾나요 |
 |---|---|
 | `DATABASE_URL` | Project Settings → Database → Connection string → **Transaction pooler** (포트 6543). `[YOUR-PASSWORD]`를 1번에서 정한 비밀번호로 바꾸기 |
-| `SUPABASE_URL` | Project Settings → API → Project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → `service_role` 키 (**절대 다른 사람에게 보여주지 마세요**) |
+| `SUPABASE_URL` | `https://<프로젝트 ID>.supabase.co` (Project Settings → General의 Project ID) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API Keys → **Secret keys**의 키(`sb_secret_…`) (**절대 다른 사람에게 보여주지 마세요**) |
 | `SUPABASE_BUCKET` | `drc-files` |
 | `SESSION_SECRET` | 임의의 긴 문자열. 예: https://www.random.org/strings 에서 만들거나 아무 문장 40자 이상 |
 | `SETUP_TOKEN` | 최초 관리자 만들 때 쓸 설치 코드. 아무 단어나 정하세요 |

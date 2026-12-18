@@ -28,8 +28,7 @@ export async function saveFile(p: string, data: Buffer, contentType: string) {
     const res = await fetch(`${sb.url}/storage/v1/object/${BUCKET}/${p}`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${sb.key}`,
-        apikey: sb.key,
+        ...authHeaders(sb.key),
         "Content-Type": contentType,
         "x-upsert": "true",
       },
@@ -48,7 +47,7 @@ export async function readFile(p: string): Promise<{ data: Buffer; contentType: 
   const sb = supabase();
   if (sb) {
     const res = await fetch(`${sb.url}/storage/v1/object/${BUCKET}/${p}`, {
-      headers: { Authorization: `Bearer ${sb.key}`, apikey: sb.key },
+      headers: authHeaders(sb.key),
     });
     if (!res.ok) return null;
     return { data: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get("content-type") || "application/octet-stream" };
@@ -61,4 +60,10 @@ export async function readFile(p: string): Promise<{ data: Buffer; contentType: 
   } catch {
     return null;
   }
+}
+
+// 새 형식 비밀 키(sb_secret_…)는 JWT가 아니라서 apikey 헤더로만 보내야 하고,
+// 예전 service_role 키(JWT)는 Authorization 헤더에도 함께 보낸다.
+function authHeaders(key: string): Record<string, string> {
+  return key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
 }
