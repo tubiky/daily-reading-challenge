@@ -48,7 +48,7 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
         enrollmentId={e.id}
         day={day}
         readOnly={state === "closed"}
-        passage={{ body: passage.body, audioUrl: passage.audio_path ? `/api/file?p=${encodeURIComponent(passage.audio_path)}` : null }}
+        passage={{ body: passage.body, audioUrl: audioUrlFor(passage) }}
         vocab={vocab.map((v) => ({
           id: v.id, word: v.word, pos: v.pos, meaning: v.meaning, forms: v.forms, example: v.example,
           exampleKo: vocabDone ? v.example_ko : null,
@@ -68,4 +68,10 @@ export default async function DayPage({ params }: { params: Promise<{ day: strin
       />
     </main>
   );
+}
+
+// 교사가 따로 올린 음성(audio_path)이 있으면 그것을, 없으면 사이트에 들어 있는 AI 음성 파일을 쓴다.
+function audioUrlFor(p: { set_id: string; day: number; audio_path: string | null }) {
+  if (p.audio_path) return p.audio_path.startsWith("/") ? p.audio_path : `/api/file?p=${encodeURIComponent(p.audio_path)}`;
+  return `/audio/${p.set_id}/${String(p.day).padStart(2, "0")}.mp3`;
 }

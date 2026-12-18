@@ -61,6 +61,7 @@ type StepProps = Props & { ctx: { enrollmentId: string; day: number } };
 function Listen({ passage, vocab, rec, ctx, readOnly, onDone }: StepProps & { onDone: () => void }) {
   const router = useRouter();
   const [msg, setMsg] = useState<string | null>(null);
+  const [audioFailed, setAudioFailed] = useState(false);
   const [, start] = useTransition();
   const finish = () => {
     if (readOnly) return;
@@ -74,7 +75,9 @@ function Listen({ passage, vocab, rec, ctx, readOnly, onDone }: StepProps & { on
     <div className="card">
       <h2 style={{ marginTop: 0 }}>1. 듣기</h2>
       <p className="muted small">지문 음성을 처음부터 끝까지 들으며 눈으로 따라 읽어요. 건너뛰기는 할 수 없어요.{rec.listen && " (이미 완료했어요. 다시 들어도 돼요.)"}</p>
-      {passage.audioUrl ? <AudioPlayer src={passage.audioUrl} onEnded={finish} /> : <SpeechPlayer text={passage.body} onEnded={finish} />}
+      {passage.audioUrl && !audioFailed
+        ? <AudioPlayer src={passage.audioUrl} onEnded={finish} onError={() => setAudioFailed(true)} />
+        : <SpeechPlayer text={passage.body} onEnded={finish} />}
       {msg && (
         <div className="msg ok">
           {msg} <button className="btn small" onClick={onDone}>다음 단계로</button>
@@ -87,7 +90,7 @@ function Listen({ passage, vocab, rec, ctx, readOnly, onDone }: StepProps & { on
   );
 }
 
-function AudioPlayer({ src, onEnded }: { src: string; onEnded: () => void }) {
+function AudioPlayer({ src, onEnded, onError }: { src: string; onEnded: () => void; onError?: () => void }) {
   const a = useRef<HTMLAudioElement>(null);
   const max = useRef(0);
   const [playing, setPlaying] = useState(false);
@@ -97,6 +100,7 @@ function AudioPlayer({ src, onEnded }: { src: string; onEnded: () => void }) {
     <div className="row">
       <audio
         ref={a} src={src} preload="metadata"
+        onError={() => onError?.()}
         onLoadedMetadata={(e) => setDur(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
@@ -128,6 +132,8 @@ function SpeechPlayer({ text, onEnded }: { text: string; onEnded: () => void }) 
   const [rate, setRate] = useState(0.9);
   const sentences = useRef<string[]>(text.match(/[^.!?]+[.!?]+["”]?\s*/g) ?? [text]);
   const cancelled = useRef(false);
+  // 크롬(특히 안드로이드)은 참조가 없는 utterance를 지워 버려 onend가 안 오는 문제가 있어 붙잡아 둔다
+  const current = useRef<SpeechSynthesisUtterance | null>(null);
   const supported = typeof window !== "undefined" && "speechSynthesis" in window;
 
   function speakFrom(i: number) {
@@ -137,6 +143,8 @@ function SpeechPlayer({ text, onEnded }: { text: string; onEnded: () => void }) 
     u.lang = "en-US"; u.rate = rate;
     const voice = synth.getVoices().find((v) => v.lang.startsWith("en-US")) ?? synth.getVoices().find((v) => v.lang.startsWith("en"));
     if (voice) u.voice = voice;
+    current.current = u;
+    u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") setState("idle"); };
     u.onend = () => { if (!cancelled.current) { setIdx(i + 1); speakFrom(i + 1); } };
     synth.speak(u);
   }
@@ -149,6 +157,7 @@ function SpeechPlayer({ text, onEnded }: { text: string; onEnded: () => void }) 
         <button className="btn" onClick={() => {
           cancelled.current = false;
           if (state === "paused") { window.speechSynthesis.resume(); setState("playing"); return; }
+          window.speechSynthesis.cancel();
           setState("playing"); speakFrom(idx);
         }}>{state === "paused" ? "이어 듣기" : "▶ 듣기"}</button>
       ) : (
