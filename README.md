@@ -24,8 +24,14 @@
 ### 2. 데이터베이스 표 만들기
 1. Supabase 왼쪽 메뉴 **SQL Editor** → New query
 2. 이 저장소의 `db/schema.sql` 내용을 전부 붙여넣고 **Run**
-3. 새 쿼리를 열어 `db/seed.sql` 내용을 붙여넣고 **Run** (지문 100편·어휘 1,000개가 들어갑니다)
-   - 파일이 커서 붙여넣기가 느리면 잠시 기다리면 됩니다.
+3. 지문·어휘 넣기: 아래 5개 파일을 **하나씩** 새 쿼리에 붙여넣고 **Run** (각 파일 = 지문 20편 + 어휘 200개)
+   - `db/seed-1-g1-summer.sql` (1학년 여름방학)
+   - `db/seed-2-g1-winter.sql` (1학년 겨울방학)
+   - `db/seed-3-g2-summer.sql` (2학년 여름방학)
+   - `db/seed-4-g2-winter.sql` (2학년 겨울방학)
+   - `db/seed-5-g3-summer.sql` (3학년 여름방학)
+   - GitHub에서 파일을 열고 오른쪽 위 **Copy raw file** 버튼을 누르면 전체 내용이 복사돼요.
+   - 같은 파일을 두 번 실행해도 중복되지 않아요. (`db/seed.sql`은 5개를 합친 개발자용 파일)
 
 ### 3. 파일 저장소(버킷) 만들기
 1. 왼쪽 메뉴 **Storage** → **New bucket**
